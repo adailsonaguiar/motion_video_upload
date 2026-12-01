@@ -1,0 +1,12 @@
+# Segredos e estado local — nunca versionar
+.env
+state/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS
+.DS_Store
