@@ -1,0 +1,16 @@
+services:
+  sync:
+    build: .
+    image: frigate-r2-sync:latest
+    container_name: frigate-r2-sync
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./state:/data
+    networks:
+      - frigate_default
+
+networks:
+  # Rede existente do Frigate, para alcançar http://frigate_old:5000 sem auth.
+  frigate_default:
+    external: true
