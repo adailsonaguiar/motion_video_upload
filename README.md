@@ -40,6 +40,44 @@ A cada `POLL_INTERVAL` segundos:
   uma *lifecycle rule* de 7 dias (o container **não** apaga nada; a expiração é
   responsabilidade do bucket).
 
+## Criar a chave de API no Cloudflare R2
+
+O R2 é acessado pela API S3 (o `boto3` usa um par de chaves). Siga os passos
+abaixo para gerar o **Access Key ID** e o **Secret Access Key** (o que o Cloudflare
+chama de *API token*), restritos a um único bucket.
+
+1. Entre no [dashboard do Cloudflare](https://dash.cloudflare.com) e selecione a
+   conta onde o R2 está ativado.
+2. No menu lateral, vá em **R2 Object Storage** → **Overview**.
+3. Anote o **Account ID** mostrado nessa página (é o `<account_id>` do
+   `R2_ENDPOINT_URL`). Se ainda não existir, crie o bucket privado antes.
+4. Na seção **API Tokens** (ou em *Account Details*), clique em
+   **Manage R2 API Tokens** → **Create API token**.
+5. Dê um nome ao token (ex.: `frigate-r2-sync`).
+6. Em **Permissions**, escolha **Object Read & Write** (ler, gravar e listar
+   objetos). Não use *Admin* — só o escopo mínimo é necessário.
+7. Em **Apply to**, selecione **specific buckets only** e marque **apenas** o
+   bucket deste projeto (não *all buckets*).
+8. (Opcional) Defina uma expiração (TTL) ou deixe **Forever**.
+9. Clique em **Create API Token**.
+10. Copie o **Access Key ID** e o **Secret Access Key**. ⚠️ O secret é exibido
+    **uma única vez** — copie e guarde agora, não dá para ver de novo.
+11. O endpoint S3 é `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` (aparece na
+    página de confirmação e na Overview do R2).
+
+Preencha no `.env`:
+
+```bash
+R2_ENDPOINT_URL=https://<account_id>.r2.cloudflarestorage.com
+R2_ACCESS_KEY_ID=<access_key_id>
+R2_SECRET_ACCESS_KEY=<secret_access_key>
+R2_BUCKET=<nome_do_bucket>
+```
+
+> **Jurisdições:** se o bucket foi criado com uma *jurisdiction* (EU, US ou
+> FedRAMP), o endpoint muda — ex.: `https://<account_id>.eu.r2.cloudflarestorage.com`.
+> Confira o endpoint correto na página de confirmação do token.
+
 ## Configuração
 
 ```bash
